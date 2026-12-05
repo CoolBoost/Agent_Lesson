@@ -25,7 +25,8 @@ response = client.chat.completions.create(
         {"role": "user", "content": "给出所有的商品信息"}
     ],
     temperature=0.7,
-    stream=True
+    stream=True,
+    reasoning_effort="none"
 )
 
 for chunk in response:
