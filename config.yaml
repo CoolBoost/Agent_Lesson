@@ -27,5 +27,7 @@ scenario:
 memory_priority:
     description: 优先级表示回答时应当优先参考的文本，数字越小越高。最高为0。当高优先级文本和低优先级冲突时，应当以高优先级为准，放弃低优先级内容
     priority:
+      Config: 0
       SQLite: 1
+      Vector_Database: 2
       role为user的内容: 5
