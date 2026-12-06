@@ -1,13 +1,15 @@
 import chromadb
 from sentence_transformers import SentenceTransformer
 
+NAME = 'suggestions'
+
 documents = [
-    "JK001 星野蓝白水手服可以搭配 JK006 经典藏青百褶裙，形成经典的蓝白制服组合。",
-    "JK002 樱雪粉白水手服可以搭配 JK008 樱花粉格纹百褶裙，增强整体甜美感。",
-    "JK003 月影黑白关东襟可以搭配 JK009 黑曜石黑色百褶裙，形成简约沉稳的黑白搭配。",
-    "JK004 雪町藏青札幌襟可以搭配 JK007 格纹灰蓝百褶裙，突出复古学院风。",
-    "JK005 森系奶白针织开衫可以搭配 JK001 星野蓝白水手服或 JK003 月影黑白关东襟，并搭配 JK006 经典藏青百褶裙或 JK007 格纹灰蓝百褶裙，增加整体穿搭层次感。",
-    "JK010 雾霾蓝格纹百褶裙适合搭配 JK001 星野蓝白水手服，形成柔和的蓝色系搭配。"
+    "上衣: JK001星野蓝白水手服, 裙子: JK006经典藏青百褶裙, 风格: 经典蓝白",
+    "上衣: JK002樱雪粉白水手服, 裙子: JK008樱花粉格纹百褶裙, 风格: 甜美少女",
+    "上衣: JK003月影黑白关东襟, 裙子: JK009黑曜石黑色百褶裙, 风格: 简约沉稳黑白",
+    "上衣: JK004雪町藏青札幌襟, 裙子: JK007格纹灰蓝百褶裙, 风格: 复古学院",
+    "上衣: JK005森系奶白针织开衫, 裙子: JK006/JK007, 风格: 增加穿搭层次感",
+    "上衣: JK001星野蓝白水手服, 裙子: JK010雾霾蓝格纹百褶裙, 风格: 柔和蓝色系"
 ]
 
 ids = [
@@ -59,15 +61,15 @@ metadatas = [
 ]
 
 # 初始化数据库
-client = chromadb.PersistentClient(path="./chroma_db")
+client = chromadb.PersistentClient(path="../chroma_db")
 
 # 创建集合
 collection = client.get_or_create_collection(
-    name="shop_knowledge"
+    name=NAME
 )
 
 # 加载 Embedding 模型
-model = SentenceTransformer("BAAI/bge-small-zh-v1.5")
+model = SentenceTransformer("./bge-small-zh-v1.5")
 
 # 生成文本向量
 embeddings = model.encode(
@@ -85,4 +87,4 @@ collection.upsert(
     metadatas=metadatas
 )
 
-print("搭配知识写入成功！")
+print(f"搭配知识{NAME}写入成功！")
