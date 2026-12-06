@@ -1,6 +1,7 @@
 import chromadb
 from sentence_transformers import SentenceTransformer
 
+
 def search_vector_database(query):
 
     # 1. 初始化数据库和模型
@@ -58,7 +59,6 @@ def search_vector_database(query):
         reverse=True
     )
 
-
     THRESHOLD = 0.2
 
     if to_select_docs:
@@ -72,6 +72,8 @@ def search_vector_database(query):
                 f"文本：{item['document']}, "
                 f"相似度：{item['similarity']:.2f})\n"
             )
+
+        print(prompt)
 
         prompt += (
             f"\n相似度在 {THRESHOLD} 以上的内容"
@@ -87,6 +89,7 @@ def search_vector_database(query):
         # print(prompt)
 
     return prompt
+
 
 if __name__ == "__main__":
     search_vector_database()

@@ -976,7 +976,8 @@
       assistantMsg.thought.label =
         assistantMsg.thought.engine === "disabled"
           ? `已完成检索与生成 · SQLite ${assistantMsg.thought.productCount} 件${modeSuffix}`
-          : `已完成知识检索 · 命中 ${count} 条向量片段${modeSuffix}`;
+        //   : `已完成知识检索 · 命中 ${count} 条向量片段${modeSuffix}`;
+          : `已完成知识检索 · 命中 (未定义) 条向量片段${modeSuffix}`;
       return;
     }
 
