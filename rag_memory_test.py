@@ -77,6 +77,7 @@ def search_vector_database(query):
             f"\n相似度在 {THRESHOLD} 以上的内容"
             "可作为较为明确的回答依据，"
             "低于该阈值的内容仅作为额外参考。"
+            "若全部低于{THRESHOLD}，则相似度最高的作为明确回答依据"
         )
 
         # print(prompt)
