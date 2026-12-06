@@ -1,7 +1,8 @@
 from openai import OpenAI
 from product import search_headers, search_all_shops
+from rag_memory_test import search_vector_database
 
-instruction = ""
+config = ""
 content = ""
 
 client = OpenAI(
@@ -9,20 +10,22 @@ client = OpenAI(
     base_url="https://api.deepseek.com"
 )
 
-with open("./instruction.yaml") as f:
-    instruction = f.read()
+with open("./config.yaml") as f:
+    config = f.read()
 
-with open("./test.md") as f:
+with open("./introduction.md") as f:
     content = f.read()
+
+query = "给出所有的商品信息"
 
 response = client.chat.completions.create(
     model="deepseek-chat",
     messages=[
-        {"role": "system", "content": instruction},
+        {"role": "system", "content": f"[Config]{config}"},
         {"role": "system", "content": f"以下给出SQLite信息，SQLite的表头字段为：${search_headers()}"},
         {"role": "system", "content": f"[SQLite]${search_all_shops()}"},
-        # {"role": "system", "content": content},
-        {"role": "user", "content": "给出所有的商品信息"}
+        {"role": "system", "content": f"[Vector_Database]{search_vector_database(query)}"},
+        {"role": "user", "content": query}
     ],
     temperature=0.7,
     stream=True,

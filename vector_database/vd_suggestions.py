@@ -61,7 +61,7 @@ metadatas = [
 ]
 
 # 初始化数据库
-client = chromadb.PersistentClient(path="../chroma_db")
+client = chromadb.PersistentClient(path="/home/coolboost/agent/chroma_db")
 
 # 创建集合
 collection = client.get_or_create_collection(
@@ -69,7 +69,7 @@ collection = client.get_or_create_collection(
 )
 
 # 加载 Embedding 模型
-model = SentenceTransformer("./bge-small-zh-v1.5")
+model = SentenceTransformer("/home/coolboost/agent/bge-small-zh-v1.5")
 
 # 生成文本向量
 embeddings = model.encode(
