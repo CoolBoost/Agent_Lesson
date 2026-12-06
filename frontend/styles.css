@@ -698,81 +698,6 @@ textarea {
   line-height: 1.65;
 }
 
-.suggestion-grid {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.suggestion-card {
-  text-align: left;
-  padding: 15px 16px;
-  border-radius: 16px;
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-surface);
-  cursor: pointer;
-  transition: transform 0.18s var(--ease), border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
-}
-
-.suggestion-card:hover {
-  transform: translateY(-2px);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
-  background: var(--bg-subtle);
-}
-
-.suggestion-head {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin-bottom: 7px;
-}
-
-.suggestion-icon {
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.suggestion-icon svg {
-  width: 15px;
-  height: 15px;
-}
-
-.suggestion-icon.blue { background: var(--accent-soft); color: var(--accent); }
-.suggestion-icon.violet { background: var(--violet-soft); color: var(--violet); }
-.suggestion-icon.indigo { background: rgba(99, 102, 241, 0.12); color: #6366f1; }
-.suggestion-icon.rose { background: var(--rose-soft); color: var(--rose); }
-
-.suggestion-title {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.suggestion-arrow {
-  margin-left: auto;
-  font-size: 13px;
-  color: var(--text-muted);
-  transition: transform 0.18s var(--ease), color 0.15s ease;
-}
-
-.suggestion-card:hover .suggestion-arrow {
-  transform: translateX(3px);
-  color: var(--accent);
-}
-
-.suggestion-desc {
-  margin: 0;
-  font-size: 12.5px;
-  color: var(--text-secondary);
-  line-height: 1.5;
-}
-
 /* ==========================================================================
    消息列表与 Antigravity 风格执行轨迹面板
    ========================================================================== */
@@ -1028,7 +953,7 @@ textarea {
   animation: blinkCursor 0.9s steps(2) infinite;
 }
 
-/* 内联可点击商品编号芯片（类似 Antigravity 文件引用芯片） */
+/* 内联可点击商品编号芯片 */
 .product-ref-chip {
   display: inline-flex;
   align-items: center;
@@ -1097,13 +1022,86 @@ textarea {
 }
 
 /* ==========================================================================
-   底部居中悬浮输入框
+   底部悬浮输入框（含紧凑型建议按钮）
    ========================================================================== */
 
 .composer-shell {
   padding: 8px 20px 14px;
   flex-shrink: 0;
   background: linear-gradient(to top, var(--bg-app) 78%, transparent);
+}
+
+/* 紧凑型建议卡片行 */
+.composer-suggestions {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.suggestion-card {
+  flex: 1 1 auto;
+  min-width: 140px;
+  text-align: left;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-surface);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.suggestion-card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-subtle);
+  box-shadow: var(--shadow-xs);
+}
+
+.suggestion-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 1px;
+}
+
+.suggestion-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.suggestion-icon svg {
+  width: 11px;
+  height: 11px;
+}
+
+.suggestion-icon.blue { background: var(--accent-soft); color: var(--accent); }
+.suggestion-icon.violet { background: var(--violet-soft); color: var(--violet); }
+.suggestion-icon.indigo { background: rgba(99, 102, 241, 0.12); color: #6366f1; }
+.suggestion-icon.rose { background: var(--rose-soft); color: var(--rose); }
+
+.suggestion-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.suggestion-desc {
+  margin: 0;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .composer-card {
@@ -2338,8 +2336,17 @@ textarea {
     display: block;
   }
 
-  .suggestion-grid {
-    grid-template-columns: 1fr;
+  .composer-suggestions {
+    gap: 4px;
+  }
+
+  .suggestion-card {
+    min-width: 120px;
+    padding: 6px 9px;
+  }
+
+  .suggestion-desc {
+    display: none;
   }
 
   .composer-hint {

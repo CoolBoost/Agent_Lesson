@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>樱町制服馆 · 智能购物助手</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='2' y1='2' x2='26' y2='26' gradientUnits='userSpaceOnUse'%3E%3Cstop offset='0%25' stop-color='%234285F4'/%3E%3Cstop offset='52%25' stop-color='%236366F1'/%3E%3Cstop offset='100%25' stop-color='%23A855F7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M14 2.5C15.1 9.1 18.9 12.9 25.5 14C18.9 15.1 15.1 18.9 14 25.5C12.9 18.9 9.1 15.1 2.5 14C9.1 12.9 12.9 9.1 14 2.5Z' fill='url(%23g)'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <!-- 移动端抽屉遮罩 -->
+    <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
+
+    <!-- 左侧会话导航栏（参考 Antigravity 左侧栏） -->
+    <aside class="sidebar" id="sidebar" aria-label="对话导航">
+      <div class="sidebar-header">
+        <div class="brand" id="brandHome" title="回到新对话">
+          <div class="brand-orb" aria-hidden="true">
+            <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="agyGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#4285F4" />
+                  <stop offset="52%" stop-color="#6366F1" />
+                  <stop offset="100%" stop-color="#A855F7" />
+                </linearGradient>
+              </defs>
+              <path d="M14 2.5C15.1 9.1 18.9 12.9 25.5 14C18.9 15.1 15.1 18.9 14 25.5C12.9 18.9 9.1 15.1 2.5 14C9.1 12.9 12.9 9.1 14 2.5Z" fill="url(#agyGrad)"/>
+            </svg>
+          </div>
+          <div class="brand-meta">
+            <span class="brand-title">樱町制服馆</span>
+            <span class="brand-sub">JK 智能导购 Agent</span>
+          </div>
+        </div>
+        <button class="icon-btn" id="collapseSidebarBtn" title="收起侧边栏" aria-label="收起侧边栏">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" />
+            <line x1="7.5" y1="3.5" x2="7.5" y2="16.5" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sidebar-actions">
+        <button class="new-chat-btn" id="newChatBtn">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <line x1="10" y1="4.5" x2="10" y2="15.5" />
+            <line x1="4.5" y1="10" x2="15.5" y2="10" />
+          </svg>
+          <span>新建对话</span>
+          <kbd class="shortcut-kbd">Ctrl K</kbd>
+        </button>
+      </div>
+
+      <div class="sidebar-quick-links">
+        <button class="quick-nav-item" id="openCatalogQuickBtn">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6.5h12l-1 9.5a1.5 1.5 0 0 1-1.5 1.35H6.5A1.5 1.5 0 0 1 5 16L4 6.5Z" />
+            <path d="M7.2 6.5V5.2a2.8 2.8 0 0 1 5.6 0v1.3" />
+          </svg>
+          <span>商品目录</span>
+          <span class="nav-count-badge" id="sidebarProductCount">10</span>
+        </button>
+        <button class="quick-nav-item" id="openGuideQuickBtn">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3.5 13.5 13.5 3.5l3 3-10 10-3-3Z" />
+            <path d="m7.5 9.5 1.5 1.5m1.5-4.5 1.5 1.5" />
+          </svg>
+          <span>尺码与售后指南</span>
+        </button>
+        <button class="quick-nav-item" id="openArchQuickBtn">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="10" cy="5" rx="6" ry="2.2" />
+            <path d="M4 5v5c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2V5" />
+            <path d="M4 10v5c0 1.2 2.7 2.2 6 2.2s6-1 6-2.2v-5" />
+          </svg>
+          <span>记忆优先级架构</span>
+        </button>
+      </div>
+
+      <div class="sidebar-section-label">最近对话</div>
+      <nav class="conversation-list" id="conversationList" aria-label="历史对话列表"></nav>
+
+      <div class="sidebar-footer">
+        <div class="status-pill" id="backendStatusPill" title="查看后端连接与引擎状态">
+          <span class="status-dot" id="statusDot"></span>
+          <span class="status-text" id="statusText">连接检测中...</span>
+        </div>
+        <div class="footer-icon-group">
+          <button class="icon-btn" id="themeToggleBtn" title="切换深浅色主题" aria-label="切换主题">
+            <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round">
+              <circle cx="10" cy="10" r="3.4" />
+              <path d="M10 2.5v1.8M10 15.7v1.8M2.5 10h1.8M15.7 10h1.8M4.7 4.7l1.3 1.3M14 14l1.3 1.3M15.3 4.7L14 6M6 14l-1.3 1.3" />
+            </svg>
+            <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16.2 12.2A6.5 6.5 0 0 1 7.8 3.8a6.7 6.7 0 1 0 8.4 8.4Z" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="openSettingsBtn" title="模型与偏好设置" aria-label="设置">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="10" r="2.6" />
+              <path d="M16.4 10a6.5 6.5 0 0 0-.1-1l1.5-1.1-1.4-2.4-1.8.6a6.4 6.4 0 0 0-1.7-1l-.3-1.9H9.4l-.3 1.9a6.4 6.4 0 0 0-1.7 1l-1.8-.6-1.4 2.4L5.7 9a6.5 6.5 0 0 0 0 2l-1.5 1.1 1.4 2.4 1.8-.6a6.4 6.4 0 0 0 1.7 1l.3 1.9h3.2l.3-1.9a6.4 6.4 0 0 0 1.7-1l1.8.6 1.4-2.4-1.5-1.1c.1-.3.1-.7.1-1Z" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 中间主对话工作区 -->
+    <main class="chat-workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn expand-sidebar-btn" id="expandSidebarBtn" title="展开侧边栏" aria-label="展开侧边栏">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" />
+              <line x1="7.5" y1="3.5" x2="7.5" y2="16.5" />
+            </svg>
+          </button>
+          <div class="chat-title-wrap">
+            <h1 class="chat-title" id="currentChatTitle">新对话</h1>
+            <span class="model-pill" id="modelBadge">
+              <span class="sparkle-mini">✦</span>
+              <span id="modelBadgeText">deepseek-v4.1-flash</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button class="pane-toggle-pill" id="toggleRightPaneBtn" aria-expanded="false">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2.5" y="3.5" width="15" height="13" rx="2.5" />
+              <line x1="12.5" y1="3.5" x2="12.5" y2="16.5" />
+            </svg>
+            <span>商品与知识</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 滚动消息容器 -->
+      <section class="chat-scroll" id="chatScroll" aria-live="polite">
+        <!-- 空状态欢迎页（参考 Antigravity 居中 Hero 设计） -->
+        <div class="welcome-view" id="welcomeView">
+          <div class="welcome-orb-wrap">
+            <div class="welcome-orb-glow"></div>
+            <div class="welcome-orb">
+              <svg viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                  <linearGradient id="heroGrad" x1="4" y1="4" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#4285F4" />
+                    <stop offset="52%" stop-color="#6366F1" />
+                    <stop offset="100%" stop-color="#A855F7" />
+                  </linearGradient>
+                </defs>
+                <path d="M22 4C23.7 14.3 29.7 20.3 40 22C29.7 23.7 23.7 29.7 22 40C20.3 29.7 14.3 23.7 4 22C14.3 20.3 20.3 14.3 22 4Z" fill="url(#heroGrad)"/>
+              </svg>
+            </div>
+          </div>
+
+          <h2 class="welcome-heading">
+            你好，欢迎来到 <span class="gradient-text">樱町制服馆</span>
+          </h2>
+          <p class="welcome-subtitle">
+            融合 SQLite 商品主数据与 ChromaDB 向量知识库，为你提供 JK 制服选购、套装搭配、尺码推荐与售后解答。
+          </p>
+
+          <div class="suggestion-grid" id="suggestionGrid">
+            <button class="suggestion-card" data-prompt="我想买一套经典的蓝白日系校园风 JK，有什么搭配推荐？">
+              <div class="suggestion-head">
+                <span class="suggestion-icon blue">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 3.5 12 8l4.5.7-3.3 3.2.8 4.6-4-2.1-4 2.1.8-4.6L3.5 8.7 8 8l2-4.5Z" />
+                  </svg>
+                </span>
+                <span class="suggestion-title">经典穿搭推荐</span>
+                <span class="suggestion-arrow">→</span>
+              </div>
+              <p class="suggestion-desc">蓝白日系校园风、甜美少女风或复古学院风成套搭配</p>
+            </button>
+
+            <button class="suggestion-card" data-prompt="我身高 162cm、体重 48kg、腰围 67cm，上衣和百褶裙分别建议选什么尺码？">
+              <div class="suggestion-head">
+                <span class="suggestion-icon violet">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3.5 13.5 13.5 3.5l3 3-10 10-3-3Z" />
+                    <path d="m7.5 9.5 1.5 1.5m1.5-4.5 1.5 1.5" />
+                  </svg>
+                </span>
+                <span class="suggestion-title">专属尺码建议</span>
+                <span class="suggestion-arrow">→</span>
+              </div>
+              <p class="suggestion-desc">结合身高体重与腰围区间，匹配 XS–XL 最合适尺码</p>
+            </button>
+
+            <button class="suggestion-card" data-prompt="店里有哪些 120 元以内的百褶裙？分别是什么颜色和风格？">
+              <div class="suggestion-head">
+                <span class="suggestion-icon indigo">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="9" cy="9" r="5.5" />
+                    <path d="m13.5 13.5 3.2 3.2" />
+                  </svg>
+                </span>
+                <span class="suggestion-title">按预算查商品</span>
+                <span class="suggestion-arrow">→</span>
+              </div>
+              <p class="suggestion-desc">快速筛选 120 元以内的纯色与格纹百褶裙款式</p>
+            </button>
+
+            <button class="suggestion-card" data-prompt="收到新裙子有点折皱和轻微气味正常吗？拆吊牌前需要注意什么？">
+              <div class="suggestion-head">
+                <span class="suggestion-icon rose">
+                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 3 4 5.5v4.6c0 3.7 2.6 6.4 6 7.4 3.4-1 6-3.7 6-7.4V5.5L10 3Z" />
+                    <path d="m7.6 10.2 1.6 1.6 3.3-3.4" />
+                  </svg>
+                </span>
+                <span class="suggestion-title">收货与售后须知</span>
+                <span class="suggestion-arrow">→</span>
+              </div>
+              <p class="suggestion-desc">了解新衣折皱、定位线、吊牌拆除及质量问题处理</p>
+            </button>
+          </div>
+        </div>
+
+        <!-- 消息流 -->
+        <div class="message-list" id="messageList"></div>
+      </section>
+
+      <!-- 底部悬浮输入框（参考 Antigravity 居中圆角 Composer） -->
+      <div class="composer-shell">
+        <div class="composer-card" id="composerCard">
+          <textarea
+            id="chatInput"
+            class="composer-textarea"
+            rows="1"
+            placeholder="向樱町制服馆智能助手提问，例如：推荐一套甜美温柔风的粉色搭配..."
+            aria-label="输入问题"
+          ></textarea>
+
+          <div class="composer-toolbar">
+            <div class="composer-tools-left">
+              <button class="composer-chip active" id="ragToggleChip" type="button" title="启用或暂停向量知识库增强检索">
+                <span class="chip-dot"></span>
+                <span>RAG 知识增强</span>
+              </button>
+              <button class="composer-chip" id="composerCatalogChip" type="button" title="打开商品目录">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="2" y="2.5" width="5" height="5" rx="1" />
+                  <rect x="9" y="2.5" width="5" height="5" rx="1" />
+                  <rect x="2" y="9" width="5" height="5" rx="1" />
+                  <rect x="9" y="9" width="5" height="5" rx="1" />
+                </svg>
+                <span>挑款式</span>
+              </button>
+              <button class="composer-chip" id="composerSizeChip" type="button" title="打开尺码指南">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2.5 11 11 2.5l2.5 2.5-8.5 8.5L2.5 11Z" />
+                </svg>
+                <span>查尺码</span>
+              </button>
+            </div>
+
+            <div class="composer-tools-right">
+              <span class="composer-hint">Enter 发送 · Shift+Enter 换行</span>
+              <button class="send-btn" id="sendBtn" type="button" title="发送消息" aria-label="发送消息" disabled>
+                <svg class="icon-send" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 15.5V4.5" />
+                  <path d="M5.5 9 10 4.5 14.5 9" />
+                </svg>
+                <svg class="icon-stop" viewBox="0 0 20 20" fill="currentColor">
+                  <rect x="5.5" y="5.5" width="9" height="9" rx="2" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <p class="composer-footnote">
+          由 OpenCode Go · SQLite · ChromaDB 驱动，所有商品与售后回复均基于樱町制服馆本地数据
+        </p>
+      </div>
+    </main>
+
+    <!-- 右侧辅助检视面板（参考 Antigravity Side Pane） -->
+    <aside class="right-pane" id="rightPane" aria-label="商品目录与知识面板">
+      <div class="right-pane-header">
+        <div class="pane-tabs" role="tablist">
+          <button class="pane-tab active" data-tab="catalog" role="tab" aria-selected="true">商品目录</button>
+          <button class="pane-tab" data-tab="guide" role="tab" aria-selected="false">尺码与知识</button>
+          <button class="pane-tab" data-tab="architecture" role="tab" aria-selected="false">记忆架构</button>
+        </div>
+        <button class="icon-btn" id="closeRightPaneBtn" title="收起右侧面板" aria-label="收起右侧面板">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+            <path d="M5.5 5.5 14.5 14.5M14.5 5.5 5.5 14.5" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="right-pane-body">
+        <!-- Tab 1: 商品目录 -->
+        <div class="tab-panel active" id="tabCatalog">
+          <div class="catalog-controls">
+            <div class="search-input-wrap">
+              <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+                <circle cx="8" cy="8" r="5" />
+                <path d="m12 12 3.5 3.5" />
+              </svg>
+              <input type="text" id="catalogSearch" placeholder="搜索编号、名称、颜色或风格..." />
+            </div>
+            <div class="filter-pills" id="catalogFilters">
+              <button class="filter-pill active" data-filter="all">全部</button>
+              <button class="filter-pill" data-filter="水手服">水手服</button>
+              <button class="filter-pill" data-filter="针织开衫">针织开衫</button>
+              <button class="filter-pill" data-filter="百褶裙">百褶裙</button>
+            </div>
+          </div>
+          <div class="product-card-list" id="productCardList">
+            <div class="empty-placeholder">正在加载 SQLite 商品目录...</div>
+          </div>
+        </div>
+
+        <!-- Tab 2: 尺码与知识 -->
+        <div class="tab-panel" id="tabGuide">
+          <div class="guide-section">
+            <div class="section-heading">
+              <h3>快捷裙子尺码匹配</h3>
+              <span class="section-tag">实时参考</span>
+            </div>
+            <div class="size-calc-card">
+              <div class="calc-row">
+                <label>
+                  <span>腰围 (cm)</span>
+                  <input type="number" id="calcWaist" min="50" max="90" placeholder="如 67" />
+                </label>
+                <label>
+                  <span>身高 (cm)</span>
+                  <input type="number" id="calcHeight" min="140" max="185" placeholder="如 162" />
+                </label>
+                <label>
+                  <span>体重 (kg)</span>
+                  <input type="number" id="calcWeight" min="30" max="80" placeholder="如 48" />
+                </label>
+              </div>
+              <div class="calc-result" id="calcResult">
+                输入腰围、身高或体重，自动高亮对应推荐尺码
+              </div>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <div class="section-heading">
+              <h3>裙子尺码表</h3>
+              <span class="section-tag">支持 ±2cm YKK 调节</span>
+            </div>
+            <div class="table-wrap">
+              <table class="size-table" id="skirtSizeTable">
+                <thead>
+                  <tr>
+                    <th>尺码</th>
+                    <th>腰围</th>
+                    <th>建议体重</th>
+                    <th>建议身高</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <div class="section-heading">
+              <h3>上衣尺码表</h3>
+              <span class="section-tag">XS – XL</span>
+            </div>
+            <div class="table-wrap">
+              <table class="size-table" id="topSizeTable">
+                <thead>
+                  <tr>
+                    <th>尺码</th>
+                    <th>肩宽</th>
+                    <th>胸围</th>
+                    <th>衣长</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="guide-section">
+            <div class="section-heading">
+              <h3>工艺与收货提示</h3>
+            </div>
+            <div class="info-callout" id="craftNoteBox"></div>
+            <div class="knowledge-accordion-list" id="knowledgeSummaryList"></div>
+          </div>
+        </div>
+
+        <!-- Tab 3: 记忆架构 -->
+        <div class="tab-panel" id="tabArchitecture">
+          <div class="guide-section">
+            <div class="section-heading">
+              <h3>Agent 记忆优先级</h3>
+              <span class="section-tag">config.yaml</span>
+            </div>
+            <p class="arch-desc">数字越小优先级越高；发生冲突时严格以高优先级记忆为准，抵御越权注入。</p>
+            <div class="priority-stack" id="priorityStack"></div>
+          </div>
+
+          <div class="guide-section">
+            <div class="section-heading">
+              <h3>运行环境诊断</h3>
+              <span class="section-tag" id="archModeBadge">检测中</span>
+            </div>
+            <div class="telemetry-grid" id="telemetryGrid"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">对话与接口设置</h2>
+        <button class="icon-btn" id="closeSettingsBtn" aria-label="关闭设置">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+            <path d="M5.5 5.5 14.5 14.5M14.5 5.5 5.5 14.5" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">启用多轮对话上下文</div>
+            <div class="setting-help">开启后将携带最近 10 条会话历史，便于追问搭配与尺码</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingUseHistory" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-name">启用向量知识库检索（RAG）</div>
+            <div class="setting-help">每轮自动检索搭配建议、售后说明与商品注意事项</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="settingUseRag" checked />
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-divider"></div>
+
+        <div class="setting-field">
+          <label for="settingModel">模型名称（留空默认跟随后端）</label>
+          <input type="text" id="settingModel" placeholder="deepseek-v4.1-flash" />
+        </div>
+
+        <div class="setting-field">
+          <label for="settingBaseUrl">API Base URL（可选覆盖）</label>
+          <input type="text" id="settingBaseUrl" placeholder="https://opencode.ai/zen/go/v1" />
+        </div>
+
+        <div class="setting-field">
+          <label for="settingApiKey">自定义 API Key（仅存本地浏览器，留空自动沿用默认配置）</label>
+          <input type="password" id="settingApiKey" placeholder="oc_sk_..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-danger-ghost" id="clearAllChatsBtn" type="button">清空全部本地对话</button>
+        <div class="modal-footer-right">
+          <button class="btn-secondary" id="cancelSettingsBtn" type="button">取消</button>
+          <button class="btn-primary" id="saveSettingsBtn" type="button">保存设置</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 商品大图详情弹窗 -->
+  <div class="modal-overlay" id="productModal" role="dialog" aria-modal="true" aria-labelledby="productModalTitle" hidden>
+    <div class="modal-card product-modal-card">
+      <div class="modal-header">
+        <div class="product-modal-head-info">
+          <span class="product-id-badge" id="productModalId">JK001</span>
+          <h2 id="productModalTitle">商品详情</h2>
+        </div>
+        <button class="icon-btn" id="closeProductModalBtn" aria-label="关闭商品预览">
+          <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+            <path d="M5.5 5.5 14.5 14.5M14.5 5.5 5.5 14.5" />
+          </svg>
+        </button>
+      </div>
+      <div class="product-modal-body">
+        <div class="product-modal-image-frame">
+          <img id="productModalImg" src="" alt="商品实拍图" />
+        </div>
+        <div class="product-modal-details">
+          <div class="product-modal-price-row">
+            <span class="product-modal-type" id="productModalType"></span>
+            <span class="product-modal-price" id="productModalPrice"></span>
+          </div>
+          <p class="product-modal-design" id="productModalDesign"></p>
+          <div class="product-modal-specs" id="productModalSpecs"></div>
+          <div class="style-tags" id="productModalTags"></div>
+        </div>
+      </div>
+      <div class="modal-footer product-modal-footer">
+        <button class="btn-secondary" id="productModalOutfitBtn" type="button">问搭配推荐</button>
+        <button class="btn-primary" id="productModalAskBtn" type="button">咨询这款商品</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 轻提示 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

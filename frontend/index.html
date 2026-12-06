@@ -12,7 +12,7 @@
     <!-- 移动端抽屉遮罩 -->
     <div class="drawer-backdrop" id="drawerBackdrop" aria-hidden="true"></div>
 
-    <!-- 左侧会话导航栏（参考 Antigravity 左侧栏） -->
+    <!-- 左侧会话导航栏 -->
     <aside class="sidebar" id="sidebar" aria-label="对话导航">
       <div class="sidebar-header">
         <div class="brand" id="brandHome" title="回到新对话">
@@ -138,7 +138,7 @@
 
       <!-- 滚动消息容器 -->
       <section class="chat-scroll" id="chatScroll" aria-live="polite">
-        <!-- 空状态欢迎页（参考 Antigravity 居中 Hero 设计） -->
+        <!-- 空状态欢迎页 -->
         <div class="welcome-view" id="welcomeView">
           <div class="welcome-orb-wrap">
             <div class="welcome-orb-glow"></div>
@@ -163,70 +163,68 @@
             融合 SQLite 商品主数据与 ChromaDB 向量知识库，为你提供 JK 制服选购、套装搭配、尺码推荐与售后解答。
           </p>
 
-          <div class="suggestion-grid" id="suggestionGrid">
-            <button class="suggestion-card" data-prompt="我想买一套经典的蓝白日系校园风 JK，有什么搭配推荐？">
-              <div class="suggestion-head">
-                <span class="suggestion-icon blue">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M10 3.5 12 8l4.5.7-3.3 3.2.8 4.6-4-2.1-4 2.1.8-4.6L3.5 8.7 8 8l2-4.5Z" />
-                  </svg>
-                </span>
-                <span class="suggestion-title">经典穿搭推荐</span>
-                <span class="suggestion-arrow">→</span>
-              </div>
-              <p class="suggestion-desc">蓝白日系校园风、甜美少女风或复古学院风成套搭配</p>
-            </button>
 
-            <button class="suggestion-card" data-prompt="我身高 162cm、体重 48kg、腰围 67cm，上衣和百褶裙分别建议选什么尺码？">
-              <div class="suggestion-head">
-                <span class="suggestion-icon violet">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M3.5 13.5 13.5 3.5l3 3-10 10-3-3Z" />
-                    <path d="m7.5 9.5 1.5 1.5m1.5-4.5 1.5 1.5" />
-                  </svg>
-                </span>
-                <span class="suggestion-title">专属尺码建议</span>
-                <span class="suggestion-arrow">→</span>
-              </div>
-              <p class="suggestion-desc">结合身高体重与腰围区间，匹配 XS–XL 最合适尺码</p>
-            </button>
-
-            <button class="suggestion-card" data-prompt="店里有哪些 120 元以内的百褶裙？分别是什么颜色和风格？">
-              <div class="suggestion-head">
-                <span class="suggestion-icon indigo">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="9" cy="9" r="5.5" />
-                    <path d="m13.5 13.5 3.2 3.2" />
-                  </svg>
-                </span>
-                <span class="suggestion-title">按预算查商品</span>
-                <span class="suggestion-arrow">→</span>
-              </div>
-              <p class="suggestion-desc">快速筛选 120 元以内的纯色与格纹百褶裙款式</p>
-            </button>
-
-            <button class="suggestion-card" data-prompt="收到新裙子有点折皱和轻微气味正常吗？拆吊牌前需要注意什么？">
-              <div class="suggestion-head">
-                <span class="suggestion-icon rose">
-                  <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M10 3 4 5.5v4.6c0 3.7 2.6 6.4 6 7.4 3.4-1 6-3.7 6-7.4V5.5L10 3Z" />
-                    <path d="m7.6 10.2 1.6 1.6 3.3-3.4" />
-                  </svg>
-                </span>
-                <span class="suggestion-title">收货与售后须知</span>
-                <span class="suggestion-arrow">→</span>
-              </div>
-              <p class="suggestion-desc">了解新衣折皱、定位线、吊牌拆除及质量问题处理</p>
-            </button>
-          </div>
         </div>
 
         <!-- 消息流 -->
         <div class="message-list" id="messageList"></div>
       </section>
 
-      <!-- 底部悬浮输入框（参考 Antigravity 居中圆角 Composer） -->
+      <!-- 底部悬浮输入框 -->
       <div class="composer-shell">
+        <div class="composer-suggestions" id="suggestionGrid">
+          <button class="suggestion-card" data-prompt="我想买一套经典的蓝白日系校园风 JK，有什么搭配推荐？">
+            <div class="suggestion-head">
+              <span class="suggestion-icon blue">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 3.5 12 8l4.5.7-3.3 3.2.8 4.6-4-2.1-4 2.1.8-4.6L3.5 8.7 8 8l2-4.5Z" />
+                </svg>
+              </span>
+              <span class="suggestion-title">经典穿搭推荐</span>
+            </div>
+            <p class="suggestion-desc">蓝白日系校园风、甜美少女风或复古学院风成套搭配</p>
+          </button>
+
+          <button class="suggestion-card" data-prompt="我身高 162cm、体重 48kg、腰围 67cm，上衣和百褶裙分别建议选什么尺码？">
+            <div class="suggestion-head">
+              <span class="suggestion-icon violet">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3.5 13.5 13.5 3.5l3 3-10 10-3-3Z" />
+                  <path d="m7.5 9.5 1.5 1.5m1.5-4.5 1.5 1.5" />
+                </svg>
+              </span>
+              <span class="suggestion-title">专属尺码建议</span>
+            </div>
+            <p class="suggestion-desc">结合身高体重与腰围区间，匹配 XS–XL 最合适尺码</p>
+          </button>
+
+          <button class="suggestion-card" data-prompt="店里有哪些 120 元以内的百褶裙？分别是什么颜色和风格？">
+            <div class="suggestion-head">
+              <span class="suggestion-icon indigo">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="9" r="5.5" />
+                  <path d="m13.5 13.5 3.2 3.2" />
+                </svg>
+              </span>
+              <span class="suggestion-title">按预算查商品</span>
+            </div>
+            <p class="suggestion-desc">快速筛选 120 元以内的纯色与格纹百褶裙款式</p>
+          </button>
+
+          <button class="suggestion-card" data-prompt="收到新裙子有点折皱和轻微气味正常吗？拆吊牌前需要注意什么？">
+            <div class="suggestion-head">
+              <span class="suggestion-icon rose">
+                <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10 3 4 5.5v4.6c0 3.7 2.6 6.4 6 7.4 3.4-1 6-3.7 6-7.4V5.5L10 3Z" />
+                  <path d="m7.6 10.2 1.6 1.6 3.3-3.4" />
+                </svg>
+              </span>
+              <span class="suggestion-title">收货与售后须知</span>
+            </div>
+            <p class="suggestion-desc">了解新衣折皱、定位线、吊牌拆除及质量问题处理</p>
+          </button>
+        </div>
+
         <div class="composer-card" id="composerCard">
           <textarea
             id="chatInput"
@@ -279,7 +277,7 @@
       </div>
     </main>
 
-    <!-- 右侧辅助检视面板（参考 Antigravity Side Pane） -->
+    <!-- 右侧辅助检视面板 -->
     <aside class="right-pane" id="rightPane" aria-label="商品目录与知识面板">
       <div class="right-pane-header">
         <div class="pane-tabs" role="tablist">
