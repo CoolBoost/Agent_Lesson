@@ -169,17 +169,23 @@
 
   // 后端接口不可用（纯静态服务器）时，直接使用 /images/ 下的静态图片渲染目录
   const STATIC_PRODUCTS = [
-    { product_id: "JK001", name: "星野蓝白水手服", product_type: "水手服上衣", color: "藏青白色混搭" },
-    { product_id: "JK002", name: "樱雪粉白水手服", product_type: "水手服上衣", color: "浅粉白色混搭" },
-    { product_id: "JK003", name: "月影黑白关东襟", product_type: "关东襟水手服上衣", color: "黑色、白色" },
-    { product_id: "JK004", name: "雪町藏青礼幌襟", product_type: "札幌襟水手服上衣", color: "藏青白混搭" },
-    { product_id: "JK005", name: "森系奶白针织开衫", product_type: "针织开衫", color: "奶白色" },
-    { product_id: "JK006", name: "经典藏青百褶裙", product_type: "纯色百褶裙", color: "藏青色" },
-    { product_id: "JK007", name: "格纹灰蓝百褶裙", product_type: "格纹百褶裙", color: "灰蓝格纹" },
-    { product_id: "JK008", name: "樱花粉格纹百褶裙", product_type: "格纹百褶裙", color: "浅粉色、白色" },
-    { product_id: "JK009", name: "黑曜石黑色百褶裙", product_type: "纯色百褶裙", color: "黑色" },
-    { product_id: "JK010", name: "雾霭蓝格纹百褶裙", product_type: "格纹百褶裙", color: "雾霭蓝、灰色" },
+    { product_id: "JK001", name: "星野蓝白水手服", product_type: "水手服上衣", color: "藏青白色混搭", material: "聚酯纤维混纺", sizes: "XS、S、M、L", price: 128.0 },
+    { product_id: "JK002", name: "樱雪粉白水手服", product_type: "水手服上衣", color: "浅粉白色混搭", material: "聚酯纤维混纺", sizes: "XS、S、M、L", price: 138.0 },
+    { product_id: "JK003", name: "月影黑白关东襟", product_type: "关东襟水手服上衣", color: "黑色、白色", material: "棉涤混纺", sizes: "XS、S、M、L", price: 148.0 },
+    { product_id: "JK004", name: "雪町藏青礼幌襟", product_type: "札幌襟水手服上衣", color: "藏青白混搭", material: "聚酯纤维", sizes: "XS、S、M、L", price: 158.0 },
+    { product_id: "JK005", name: "森系奶白针织开衫", product_type: "针织开衫", color: "奶白色", material: "针织混纺", sizes: "XS、S、M、L", price: 119.0 },
+    { product_id: "JK006", name: "经典藏青百褶裙", product_type: "纯色百褶裙", color: "藏青色", material: "聚酯纤维", sizes: "XS、S、M、L", price: 99.0 },
+    { product_id: "JK007", name: "格纹灰蓝百褶裙", product_type: "格纹百褶裙", color: "灰蓝格纹", material: "聚酯纤维", sizes: "XS、S、M、L", price: 109.0 },
+    { product_id: "JK008", name: "樱花粉格纹百褶裙", product_type: "格纹百褶裙", color: "浅粉色、白色", material: "聚酯纤维", sizes: "XS、S、M、L", price: 119.0 },
+    { product_id: "JK009", name: "黑曜石黑色百褶裙", product_type: "纯色百褶裙", color: "黑色", material: "聚酯纤维", sizes: "XS、S、M、L", price: 105.0 },
+    { product_id: "JK010", name: "雾霭蓝格纹百褶裙", product_type: "格纹百褶裙", color: "雾霭蓝、灰色", material: "聚酯纤维", sizes: "XS、S、M、L", price: 115.0 },
   ];
+
+  function formatPrice(value) {
+    const num = Number(value);
+    if (!Number.isFinite(num)) return escapeHtml(String(value ?? ""));
+    return num.toFixed(1).replace(/\.0$/, "");
+  }
 
   function renderStaticCatalog() {
     const q = state.catalogQuery.trim().toLowerCase();
@@ -188,7 +194,7 @@
     const filtered = STATIC_PRODUCTS.filter((p) => {
       if (filter !== "all" && !p.product_type.includes(filter)) return false;
       if (!q) return true;
-      const hay = `${p.product_id} ${p.name} ${p.product_type} ${p.color}`.toLowerCase();
+      const hay = `${p.product_id} ${p.name} ${p.product_type} ${p.color} ${p.material} ${p.price}`.toLowerCase();
       return hay.includes(q);
     });
 
@@ -221,6 +227,7 @@
                     <span class="product-id-badge">${escapeHtml(p.product_id)}</span>
                     <span class="product-type-tag">${escapeHtml(p.product_type)}</span>
                   </div>
+                  <span class="product-price">¥${formatPrice(p.price)}</span>
                 </div>
                 <h4 class="product-name">${escapeHtml(p.name)}</h4>
                 <div class="product-meta-row">
@@ -228,6 +235,7 @@
                     <span class="color-swatch" style="background:${swatch}"></span>
                     ${escapeHtml(p.color)}
                   </span>
+                  <span class="meta-pill">${escapeHtml(p.material || "")}</span>
                 </div>
               </div>
             </div>
@@ -271,7 +279,7 @@
               <span class="mentioned-product-name">${escapeHtml(p.name)}</span>
               <span class="mentioned-product-sub">
                 <span>${escapeHtml(p.product_id)}</span>
-                <strong>¥${escapeHtml(p.price)}</strong>
+                <strong>¥${formatPrice(p.price)}</strong>
               </span>
             </span>
           </button>
@@ -293,7 +301,7 @@
     el.productModalImg.src = getProductImageUrl(p.product_id);
     el.productModalImg.alt = p.name;
     el.productModalType.textContent = p.product_type || "JK 制服";
-    el.productModalPrice.textContent = `¥${p.price}`;
+    el.productModalPrice.textContent = `¥${formatPrice(p.price)}`;
     el.productModalDesign.textContent = p.design || "";
 
     const swatch = colorToSwatchHex(p.color);
@@ -1055,7 +1063,7 @@
                     <span class="product-id-badge">${escapeHtml(p.product_id)}</span>
                     <span class="product-type-tag">${escapeHtml(p.product_type)}</span>
                   </div>
-                  <span class="product-price">¥${escapeHtml(p.price)}</span>
+                  <span class="product-price">¥${formatPrice(p.price)}</span>
                 </div>
                 <h4 class="product-name" data-preview-id="${escapeHtml(p.product_id)}">${escapeHtml(p.name)}</h4>
                 <div class="product-meta-row">
