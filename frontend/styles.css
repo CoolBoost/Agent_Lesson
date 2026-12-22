@@ -902,6 +902,277 @@ textarea {
   line-height: 1.5;
 }
 
+/* 工具调用轨迹卡片：复用 Antigravity 折叠面板的视觉体系 */
+.tool-call-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.tool-call-item {
+  padding: 8px 10px;
+  border-radius: 9px;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--accent);
+  font-size: 12px;
+}
+
+.tool-call-item.running {
+  border-left-color: var(--accent);
+}
+
+.tool-call-item.done {
+  border-left-color: var(--green);
+}
+
+/* 被拒绝/被拦截的调用用红色左边框与徽标，作为防护有效性的可视化证据 */
+.tool-call-item.blocked {
+  border-left-color: #ef4444;
+  background: rgba(239, 68, 68, 0.06);
+}
+
+.tool-call-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tool-name {
+  flex: 1;
+  font-weight: 600;
+  color: var(--text-primary);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tool-raw-name {
+  margin-left: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.tool-status-badge {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.tool-status-badge.done {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.tool-status-badge.blocked {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.tool-status-badge.running {
+  animation: pulseDot 1.1s ease-in-out infinite;
+}
+
+.tool-duration {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-muted);
+}
+
+.tool-args {
+  margin-top: 5px;
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.tool-args code {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--text-secondary);
+  word-break: break-all;
+}
+
+.tool-errors {
+  margin-top: 5px;
+  color: #ef4444;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.tool-summary {
+  margin-top: 4px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  word-break: break-all;
+}
+
+/* 原生 details 折叠：隐藏默认三角，保留整行可点击 */
+.tool-call-item > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.tool-call-item > summary::-webkit-details-marker {
+  display: none;
+}
+
+.tool-call-body {
+  margin-top: 7px;
+  padding-top: 7px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.tool-stage-list {
+  margin-top: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.tool-stage {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.tool-stage.ok {
+  color: var(--green);
+  border-color: rgba(16, 185, 129, 0.25);
+}
+
+.tool-stage.fail {
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+.tool-stage.hit {
+  background: var(--green-soft);
+  font-weight: 600;
+}
+
+.tool-cache-badge {
+  font-size: 10.5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  white-space: nowrap;
+}
+
+/* 工具验证页：数据完全来自 /api/test-report */
+.report-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 10px 0;
+}
+
+.report-stat {
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border-subtle);
+  text-align: center;
+}
+
+.report-stat strong {
+  display: block;
+  font-size: 18px;
+  color: var(--text-primary);
+}
+
+.report-stat span {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.report-meta {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.report-group {
+  margin-bottom: 12px;
+}
+
+.report-group-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+}
+
+.report-case {
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--green);
+  background: var(--bg-sidebar);
+  margin-bottom: 5px;
+  font-size: 11.5px;
+}
+
+.report-case.fail {
+  border-left-color: #ef4444;
+  background: rgba(239, 68, 68, 0.06);
+}
+
+.report-case-id {
+  font-family: var(--font-mono);
+  color: var(--text-muted);
+  margin-right: 6px;
+}
+
+.report-case-name {
+  color: var(--text-primary);
+}
+
+.report-case-status {
+  float: right;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--green);
+}
+
+.report-case.fail .report-case-status {
+  color: #ef4444;
+}
+
+.report-case-detail {
+  margin-top: 3px;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  word-break: break-all;
+}
+
+.setting-note {
+  font-size: 11.5px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin: 0;
+}
+
 .rag-summary-bar {
   margin-top: 8px;
   padding-top: 7px;

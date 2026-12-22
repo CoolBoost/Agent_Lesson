@@ -120,7 +120,7 @@
             <h1 class="chat-title" id="currentChatTitle">新对话</h1>
             <span class="model-pill" id="modelBadge">
               <span class="sparkle-mini">✦</span>
-              <span id="modelBadgeText">deepseek-v4.1-flash</span>
+              <span id="modelBadgeText">deepseek-flash</span>
             </span>
           </div>
         </div>
@@ -272,7 +272,7 @@
           </div>
         </div>
         <p class="composer-footnote">
-          由 OpenCode Go · SQLite · ChromaDB 驱动，所有商品与售后回复均基于樱町制服馆本地数据
+          由 DeepSeek · SQLite · ChromaDB 驱动，所有商品与售后回复均基于樱町制服馆本地数据
         </p>
       </div>
     </main>
@@ -284,6 +284,7 @@
           <button class="pane-tab active" data-tab="catalog" role="tab" aria-selected="true">商品目录</button>
           <button class="pane-tab" data-tab="guide" role="tab" aria-selected="false">尺码与知识</button>
           <button class="pane-tab" data-tab="architecture" role="tab" aria-selected="false">记忆架构</button>
+          <button class="pane-tab" data-tab="report" role="tab" aria-selected="false">工具验证</button>
         </div>
         <button class="icon-btn" id="closeRightPaneBtn" title="收起右侧面板" aria-label="收起右侧面板">
           <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
@@ -393,6 +394,22 @@
         </div>
 
         <!-- Tab 3: 记忆架构 -->
+        <!-- Tab 4: 工具验证（读取 /api/test-report，只读） -->
+        <div class="tab-panel" id="tabReport">
+          <div class="section-heading">
+            <h3>工具验证报告</h3>
+            <button class="filter-pill" id="refreshReportBtn" type="button">刷新报告</button>
+          </div>
+          <div class="report-stat-grid">
+            <div class="report-stat"><strong id="reportTotal">-</strong><span>总数</span></div>
+            <div class="report-stat"><strong id="reportPassed">-</strong><span>通过</span></div>
+            <div class="report-stat"><strong id="reportFailed">-</strong><span>失败</span></div>
+            <div class="report-stat"><strong id="reportRate">-</strong><span>通过率</span></div>
+          </div>
+          <div class="report-meta" id="reportMeta">正在读取测试报告...</div>
+          <div class="report-case-list" id="reportCaseList"></div>
+        </div>
+
         <div class="tab-panel" id="tabArchitecture">
           <div class="guide-section">
             <div class="section-heading">
@@ -451,21 +468,9 @@
         </div>
 
         <div class="setting-divider"></div>
-
-        <div class="setting-field">
-          <label for="settingModel">模型名称（留空默认跟随后端）</label>
-          <input type="text" id="settingModel" placeholder="deepseek-v4.1-flash" />
-        </div>
-
-        <div class="setting-field">
-          <label for="settingBaseUrl">API Base URL（可选覆盖）</label>
-          <input type="text" id="settingBaseUrl" placeholder="https://opencode.ai/zen/go/v1" />
-        </div>
-
-        <div class="setting-field">
-          <label for="settingApiKey">自定义 API Key（仅存本地浏览器，留空自动沿用默认配置）</label>
-          <input type="password" id="settingApiKey" placeholder="oc_sk_..." autocomplete="off" />
-        </div>
+        <p class="setting-note">
+          模型、接口地址与 API Key 均由后端环境变量统一配置，前端不再保存任何密钥。
+        </p>
       </div>
 
       <div class="modal-footer">

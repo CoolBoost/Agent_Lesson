@@ -1,4 +1,7 @@
-openai==3.65.0
-chromadb==1.5.9
-sentence-transformers==6.3.0
-flask>=3.0.0
+# Loose constraints for quick install on a new machine.
+# For exact reproduction prefer requirements-lock.txt.
+# Keep this file ASCII-only: old pip versions on Chinese Windows read it as GBK.
+openai>=1.0
+chromadb>=0.4
+sentence-transformers>=2.2
+flask>=3.0

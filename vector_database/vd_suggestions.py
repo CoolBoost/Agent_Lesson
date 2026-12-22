@@ -1,3 +1,8 @@
+"""初始化穿搭搭配建议向量集合（suggestions）。
+
+使用本地 BGE 模型将套装搭配规则写入持久化 ChromaDB，供 search_knowledge 语义检索使用。
+"""
+
 import chromadb
 from sentence_transformers import SentenceTransformer
 

@@ -1,24 +1,38 @@
-import chromadb
-from sentence_transformers import SentenceTransformer
+"""向量知识检索的兼容封装。
+
+改造点：
+    1. 把 chromadb / sentence_transformers 的导入移入函数内部，
+       这样在未安装向量依赖的环境里，app.py 仍可正常导入并启动；
+    2. 去掉原来的 print(prompt)，避免污染 stdout / 干扰 SSE 日志；
+    3. 依赖不可用时返回明确提示，而不是抛异常导致整个聊天接口 500。
+"""
 
 
 def search_vector_database(query):
+    """检索三个知识集合，返回可直接拼进 system prompt 的文本。
+
+    说明：本函数保留原签名与返回结构（字符串），供旧路径与
+    app.py 的降级分支使用；新工具链路使用 tools.knowledge_tools。
+    """
+    try:
+        # 延迟导入，未安装时进入 except 分支返回降级文案
+        import chromadb
+        from sentence_transformers import SentenceTransformer
+    except Exception:
+        return "未检索到相关知识（向量依赖未安装，已降级）。"
 
     # 1. 初始化数据库和模型
     client = chromadb.PersistentClient(path="./chroma_db")
     collection_names = [
         "suggestions",
         "after_sales",
-        "product_notes"
+        "product_notes",
     ]
     collections = {
         name: client.get_collection(name=name)
         for name in collection_names
     }
     model = SentenceTransformer("./bge-small-zh-v1.5")
-
-    # 2. 模拟用户提问
-    # user_query = "我想买一套蓝色系的JK，有推荐吗？"
 
     # 3. 将用户提问向量化
     query_embedding = model.encode(
@@ -73,8 +87,6 @@ def search_vector_database(query):
                 f"相似度：{item['similarity']:.2f})\n"
             )
 
-        print(prompt)
-
         prompt += (
             f"\n相似度在 {THRESHOLD} 以上的内容"
             "可作为较为明确的回答依据，并且应当尽可能多的回答，禁止刻意不回答"
@@ -82,14 +94,12 @@ def search_vector_database(query):
             "若全部低于{THRESHOLD}，则相似度最高的作为明确回答依据"
         )
 
-        # print(prompt)
-
     else:
         prompt = "未检索到相关知识。"
-        # print(prompt)
 
     return prompt
 
 
 if __name__ == "__main__":
-    search_vector_database()
+    # 命令行自测：直接打印一次检索结果
+    print(search_vector_database("我想买一套蓝色系的JK，有推荐吗？"))

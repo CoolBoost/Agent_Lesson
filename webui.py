@@ -68,7 +68,9 @@ def start_webui(
     print("  停止服务: Ctrl+C")
     print("=" * 60)
 
-    if open_browser:
+    # __init__.py 会注入 JK_NO_BROWSER=1，避免前后端各开一次浏览器；
+    # 单独运行 python webui.py 时仍保持自动打开。
+    if open_browser and os.environ.get("JK_NO_BROWSER") != "1":
         # 稍等片刻，等服务真正开始监听后再打开浏览器
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
 

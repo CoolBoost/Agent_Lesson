@@ -1,3 +1,8 @@
+"""初始化售后政策向量集合（after_sales）。
+
+使用本地 BGE 模型将售后说明写入持久化 ChromaDB，供 search_knowledge 语义检索使用。
+"""
+
 import chromadb
 from sentence_transformers import SentenceTransformer
 

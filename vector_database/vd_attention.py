@@ -1,3 +1,8 @@
+"""初始化商品注意事项向量集合（product_notes）。
+
+使用本地 BGE 模型将商品工艺与收货注意事项写入持久化 ChromaDB，供 search_knowledge 语义检索使用。
+"""
+
 import chromadb
 from sentence_transformers import SentenceTransformer
 
