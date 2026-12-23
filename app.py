@@ -88,7 +88,7 @@ SQLITE_HEADERS = search_headers()
 SQLITE_DATAS = search_all_shops()
 
 client = OpenAI(
-    api_key="sk-76252f91d0ab4c7484ed071b0ea582a6",
+    api_key="xxxxxxxxxxxxxxxxxxxxxxxxxxxx",
     base_url="https://api.deepseek.com",
 )
 
