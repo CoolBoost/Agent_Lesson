@@ -34,7 +34,6 @@ from openai import (
 )
 
 import tools
-from backend_config import resolve_api_key
 from product import search_all_shops, search_headers
 from rag_memory_test import search_vector_database
 
@@ -58,9 +57,22 @@ API_BASE_URL = "https://api.deepseek.com"
 # 是否启用工具调用（可用环境变量一键回退到旧行为）
 USE_TOOL_CALLING = os.environ.get("USE_TOOL_CALLING", "1") != "0"
 
-# 只允许后端取得凭据：进程环境变量优先；若该终端尚未继承用户环境，则从
-# Windows 当前用户环境变量补读。HTTP 请求/前端没有任何传入或覆盖 Key 的通道。
-API_KEY = resolve_api_key()
+# 从本地 key.json 读取凭据（{"api_key": "xxx-xxx-xxx"}），不读取环境变量。
+_KEY_FILE = os.path.join(BASE_DIR, "key.json")
+
+def _load_api_key() -> str:
+    """读取 key.json 中的 api_key；文件缺失或解析失败时返回空串（走本地兜底）。"""
+    try:
+        with open(_KEY_FILE, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        return ""
+    if not isinstance(data, dict):
+        return ""
+    return str(data.get("api_key") or "").strip()
+
+
+API_KEY = _load_api_key()
 
 # 有 Key 才创建客户端；没有 Key 时聊天走本地检索兜底，保证页面不白屏
 client = OpenAI(api_key=API_KEY, base_url=API_BASE_URL) if API_KEY else None
