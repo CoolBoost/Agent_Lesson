@@ -31,24 +31,11 @@ py -3.12 -m venv .venv --system-site-packages
 
 ## 3. 配置 API Key（可选，只在后端终端填写）
 
-推荐在项目根目录运行一次后端配置脚本：
-
-```powershell
-py -3.12 configure_backend.py
-```
-
-终端会用**无回显掩码输入**让你粘贴自己的 DeepSeek Key，并保存到
-**当前 Windows 用户的环境变量 `DEEPSEEK_API_KEY`**，不会写进网页、项目源码、
-对话记录、审计日志或分享压缩包。运行 `py -3.12 configure_backend.py --status`
-可只查看是否已配置；`--clear` 可清除已保存的值。
-
-> 网页设置里没有、也不需要填写 API Key；Key 只在后端终端配置和读取。
-
-也可在 PowerShell 临时设置当前终端的环境变量（关闭终端即失效）：
-
-```powershell
-$secureKey = Read-Host "请输入你的 DeepSeek API Key" -AsSecureString
-$env:DEEPSEEK_API_KEY = [Net.NetworkCredential]::new('', $secureKey).Password
+新建key.json文件，写入如下配置（xxx部分替换为自己的API_KEY）：
+``` json
+{
+  "api_key": "xxxxxxxxxx-xxxxxxx"
+}
 ```
 
 Key 是可选项：未配置时，聊天会自动使用本地检索兜底，页面与工具轨迹仍可正常演示。
