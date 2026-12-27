@@ -15,6 +15,7 @@
 
 from __future__ import annotations
 
+import datetime
 import json
 import os
 import platform
@@ -87,7 +88,16 @@ with open(os.path.join(BASE_DIR, "introduction.md"), encoding="utf-8") as _f:
 SQLITE_HEADERS = search_headers()
 
 # 进程内会话历史（演示场景足够；生产建议换 Redis/数据库）
-SESSIONS: dict[str, list[dict[str, str]]] = {}
+# 每条消息含本地时间标签 timestamp（Unix 秒），该标签仅用于本地归档判断，
+# 在 _build_messages 中会被剥离，不会发送给 AI 模型。
+SESSIONS: dict[str, list[dict]] = {}
+
+# 历史归档：超过该天数的历史消息会被交给 AI 提取用户习惯
+HISTORY_MAX_AGE_DAYS = 30
+HISTORY_ARCHIVE_FILE = os.path.join(BASE_DIR, "history_achieve.txt")
+_ARCHIVE_LOCK = threading.Lock()
+# 已归档消息指纹，避免前端重复携带旧历史时被重复提取
+_ARCHIVED_SIGNATURES: set[tuple[str, str, float]] = set()
 
 # 工具循环最大轮数：防止模型无限调用工具消耗资源
 MAX_TOOL_ROUNDS = 3
@@ -404,24 +414,167 @@ def api_guide():
 # ---------------------------------------------------------------------------
 
 
-def _sanitize_history(history) -> list[dict[str, str]]:
+def _normalize_timestamp(value) -> float:
+    """把本地时间标签统一为 Unix 秒；缺失或非法时返回当前时间。"""
+    if isinstance(value, (int, float)):
+        ts = float(value)
+        return ts / 1000.0 if ts > 1e11 else ts
+    if isinstance(value, str):
+        text = value.strip()
+        if text:
+            try:
+                ts = float(text)
+                return ts / 1000.0 if ts > 1e11 else ts
+            except ValueError:
+                try:
+                    return datetime.datetime.fromisoformat(
+                        text.replace("Z", "+00:00")
+                    ).timestamp()
+                except ValueError:
+                    pass
+    return time.time()
+
+
+def _format_timestamp(value) -> str:
+    """把时间标签转成可读字符串，用于归档记录。"""
+    try:
+        return time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(_normalize_timestamp(value)))
+    except (OverflowError, OSError, ValueError):
+        return "未知时间"
+
+
+def _sanitize_history(history) -> list[dict]:
     """把前端传来的历史裁剪为模型可接受的最小结构。
 
-    只保留 user/assistant 且有文本内容的消息，单条截断到 2000 字符，
-    最多保留最近 10 条，防止上下文膨胀和注入内容无限累积。
+    只保留 user/assistant 且有文本内容的消息，单条截断到 2000 字符。
+    本地最多读取最近 200 条用于归档判断，发送给模型时再裁剪为最近 10 条。
+    每条消息附带本地时间标签 timestamp，仅供本地归档使用，
+    _build_messages 会将其剥离后再发送给模型。
     """
     cleaned = []
     if not isinstance(history, list):
         return cleaned
-    for item in history[-10:]:
+    for item in history[-200:]:
         if not isinstance(item, dict):
             continue
         role = item.get("role")
         content = item.get("content")
         if role not in ("user", "assistant") or not isinstance(content, str):
             continue
-        cleaned.append({"role": role, "content": content[:2000]})
+        cleaned.append(
+            {
+                "role": role,
+                "content": content[:2000],
+                "timestamp": _normalize_timestamp(
+                    item.get("timestamp", item.get("time"))
+                ),
+            }
+        )
     return cleaned
+
+
+def _extract_habits_with_ai(old_history: list[dict]) -> str:
+    """让 AI 从旧历史中提取用户习惯；模型不可用时退回本地摘要。"""
+    lines = []
+    for item in old_history:
+        role_label = "用户" if item.get("role") == "user" else "助手"
+        lines.append(
+            f"[{_format_timestamp(item.get('timestamp'))}] {role_label}: {item.get('content', '')}"
+        )
+    transcript = "\n".join(lines)
+
+    if client is not None:
+        try:
+            response = client.chat.completions.create(
+                model=MODEL_NAME,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": (
+                            "你是用户画像分析助手。请阅读以下历史对话，提取用户长期习惯，"
+                            "包括购物偏好、尺码、预算、风格喜好、常问问题等，"
+                            "输出简洁的中文要点列表，不要编造未出现的信息。"
+                        ),
+                    },
+                    {"role": "user", "content": transcript},
+                ],
+                temperature=0.3,
+            )
+            text = (response.choices[0].message.content or "").strip()
+            if text:
+                return text
+        except Exception:
+            pass
+
+    # 无 Key 或模型调用失败时的本地兜底摘要
+    user_messages = [
+        str(item.get("content", ""))
+        for item in old_history
+        if item.get("role") == "user"
+    ]
+    if not user_messages:
+        return "（旧历史中没有用户发言）"
+    excerpt = "\n".join(f"- {msg[:100]}" for msg in user_messages[-10:])
+    return f"（模型不可用，使用离线摘要）历史用户提问节选：\n{excerpt}"
+
+
+def _archive_old_history(history: list[dict]) -> list[dict]:
+    """把距离今天超过一个月的历史交给 AI 提取习惯并写入 history_achieve.txt，
+
+    返回仍保留在会话中的近期历史。归档失败不影响正常对话。
+    """
+    cutoff = time.time() - HISTORY_MAX_AGE_DAYS * 86400
+    old_messages = [
+        item
+        for item in history
+        if _normalize_timestamp(item.get("timestamp")) < cutoff
+    ]
+    recent = [
+        item
+        for item in history
+        if _normalize_timestamp(item.get("timestamp")) >= cutoff
+    ]
+    if not old_messages:
+        return history
+
+    # 过滤已归档过的消息，避免重复提取
+    pending = []
+    for item in old_messages:
+        signature = (
+            str(item.get("role")),
+            str(item.get("content")),
+            round(_normalize_timestamp(item.get("timestamp")), 3),
+        )
+        if signature in _ARCHIVED_SIGNATURES:
+            continue
+        pending.append((signature, item))
+    if not pending:
+        return recent
+
+    pending_messages = [item for _, item in pending]
+    habits = _extract_habits_with_ai(pending_messages)
+    stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+    entry = (
+        f"\n===== {stamp} 归档（{len(pending_messages)} 条超过一个月的历史）=====\n"
+        f"{habits}\n"
+    )
+
+    with _ARCHIVE_LOCK:
+        try:
+            is_new = not os.path.exists(HISTORY_ARCHIVE_FILE)
+            with open(
+                HISTORY_ARCHIVE_FILE, "a" if not is_new else "w", encoding="utf-8"
+            ) as handle:
+                if is_new:
+                    handle.write("# 用户习惯归档（来自超过一个月的 history）\n")
+                handle.write(entry)
+        except OSError:
+            # 磁盘写入失败只记录，不影响对话主流程
+            return recent
+
+    for signature, _ in pending:
+        _ARCHIVED_SIGNATURES.add(signature)
+    return recent
 
 
 def _build_messages(query: str, history: list[dict[str, str]], use_rag: bool, tool_mode: bool):
@@ -462,7 +615,14 @@ def _build_messages(query: str, history: list[dict[str, str]], use_rag: bool, to
             }
         )
     # 历史记录放在系统提示之后、当前问题之前
-    messages.extend(history)
+    # 剥离本地时间标签，只把 role/content 发送给 AI 模型
+    messages.extend(
+        {"role": item["role"], "content": item["content"]}
+        for item in history[-10:]
+        if isinstance(item, dict)
+        and item.get("role") in ("user", "assistant")
+        and isinstance(item.get("content"), str)
+    )
     messages.append({"role": "user", "content": query})
     return messages
 
@@ -1241,10 +1401,11 @@ def chat():
         pass
 
     answer = holder.get("answer", "")
-    # 更新会话历史，只保留最近 20 条
+    # 更新会话历史，只保留最近 20 条；超过一个月的旧历史归档到 history_achieve.txt
     new_history = list(history)
-    new_history.append({"role": "user", "content": query})
-    new_history.append({"role": "assistant", "content": answer})
+    new_history.append({"role": "user", "content": query, "timestamp": time.time()})
+    new_history.append({"role": "assistant", "content": answer, "timestamp": time.time()})
+    new_history = _archive_old_history(new_history)
     SESSIONS[session_id] = new_history[-20:]
 
     return jsonify({"answer": answer, "session_id": session_id})
@@ -1270,11 +1431,12 @@ def chat_stream():
             query, history, use_rag=use_rag, force_tool=force_tool, holder=holder
         ):
             yield frame
-        # 流结束后更新服务端会话历史
+        # 流结束后更新服务端会话历史；超过一个月的旧历史归档到 history_achieve.txt
         answer = holder.get("answer", "")
         new_history = list(history)
-        new_history.append({"role": "user", "content": query})
-        new_history.append({"role": "assistant", "content": answer})
+        new_history.append({"role": "user", "content": query, "timestamp": time.time()})
+        new_history.append({"role": "assistant", "content": answer, "timestamp": time.time()})
+        new_history = _archive_old_history(new_history)
         SESSIONS[session_id] = new_history[-20:]
 
     response = Response(generate(), mimetype="text/event-stream")

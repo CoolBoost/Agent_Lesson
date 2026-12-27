@@ -936,9 +936,14 @@
     }
 
     // 整理历史上下文（在追加当前问题之前）
+    // 附带本地时间标签 timestamp，仅供后端本地归档判断，不会发送给 AI 模型
     const historyPayload = conv.messages
       .filter((m) => m.role === "user" || (m.role === "assistant" && m.content))
-      .map((m) => ({ role: m.role, content: m.content }));
+      .map((m) => ({
+        role: m.role,
+        content: m.content,
+        timestamp: m.timestamp || Date.now(),
+      }));
 
     const userMsg = {
       id: uid(),
