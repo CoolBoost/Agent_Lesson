@@ -518,10 +518,12 @@ def _extract_habits_with_ai(old_history: list[dict]) -> str:
     return f"（模型不可用，使用离线摘要）历史用户提问节选：\n{excerpt}"
 
 
-def _archive_old_history(history: list[dict]) -> list[dict]:
+def _achive_and_extract_old_history(history: list[dict]) -> list[dict]:
     """把距离今天超过一个月的历史交给 AI 提取习惯并写入 history_achieve.txt，
 
-    返回仍保留在会话中的近期历史。归档失败不影响正常对话。
+    返回保留在会话中的近期历史与整个 history_achieve.txt 内容（包括刚写入的部分）
+    合并后的列表。归档内容以 role="archive" 条目附在末尾，仅本地使用，
+    _sanitize_history 会将其过滤，不会发送给 AI 模型。归档失败不影响正常对话。
     """
     cutoff = time.time() - HISTORY_MAX_AGE_DAYS * 86400
     old_messages = [
@@ -548,33 +550,50 @@ def _archive_old_history(history: list[dict]) -> list[dict]:
         if signature in _ARCHIVED_SIGNATURES:
             continue
         pending.append((signature, item))
-    if not pending:
-        return recent
 
-    pending_messages = [item for _, item in pending]
-    habits = _extract_habits_with_ai(pending_messages)
-    stamp = time.strftime("%Y-%m-%d %H:%M:%S")
-    entry = (
-        f"\n===== {stamp} 归档（{len(pending_messages)} 条超过一个月的历史）=====\n"
-        f"{habits}\n"
-    )
+    if pending:
+        pending_messages = [item for _, item in pending]
+        habits = _extract_habits_with_ai(pending_messages)
+        stamp = time.strftime("%Y-%m-%d %H:%M:%S")
+        entry = (
+            f"\n===== {stamp} 归档（{len(pending_messages)} 条超过一个月的历史）=====\n"
+            f"{habits}\n"
+        )
 
-    with _ARCHIVE_LOCK:
-        try:
-            is_new = not os.path.exists(HISTORY_ARCHIVE_FILE)
-            with open(
-                HISTORY_ARCHIVE_FILE, "a" if not is_new else "w", encoding="utf-8"
-            ) as handle:
-                if is_new:
-                    handle.write("# 用户习惯归档（来自超过一个月的 history）\n")
-                handle.write(entry)
-        except OSError:
-            # 磁盘写入失败只记录，不影响对话主流程
-            return recent
+        with _ARCHIVE_LOCK:
+            try:
+                is_new = not os.path.exists(HISTORY_ARCHIVE_FILE)
+                with open(
+                    HISTORY_ARCHIVE_FILE, "a" if not is_new else "w", encoding="utf-8"
+                ) as handle:
+                    if is_new:
+                        handle.write("# 用户习惯归档（来自超过一个月的 history）\n")
+                    handle.write(entry)
+            except OSError:
+                # 磁盘写入失败只记录，不影响对话主流程
+                pass
+            else:
+                for signature, _ in pending:
+                    _ARCHIVED_SIGNATURES.add(signature)
 
-    for signature, _ in pending:
-        _ARCHIVED_SIGNATURES.add(signature)
-    return recent
+    # 读取整个归档文件（包含刚写入的内容）
+    archive_text = ""
+    try:
+        with open(HISTORY_ARCHIVE_FILE, encoding="utf-8") as handle:
+            archive_text = handle.read()
+    except OSError:
+        archive_text = ""
+
+    combined = list(recent)
+    if archive_text:
+        combined.append(
+            {
+                "role": "archive",
+                "content": archive_text,
+                "timestamp": time.time(),
+            }
+        )
+    return combined
 
 
 def _build_messages(query: str, history: list[dict[str, str]], use_rag: bool, tool_mode: bool):
@@ -1405,8 +1424,8 @@ def chat():
     new_history = list(history)
     new_history.append({"role": "user", "content": query, "timestamp": time.time()})
     new_history.append({"role": "assistant", "content": answer, "timestamp": time.time()})
-    new_history = _archive_old_history(new_history)
-    SESSIONS[session_id] = new_history[-20:]
+    combined_history = _achive_and_extract_old_history(new_history)
+    SESSIONS[session_id] = combined_history[-20:]
 
     return jsonify({"answer": answer, "session_id": session_id})
 
@@ -1436,8 +1455,8 @@ def chat_stream():
         new_history = list(history)
         new_history.append({"role": "user", "content": query, "timestamp": time.time()})
         new_history.append({"role": "assistant", "content": answer, "timestamp": time.time()})
-        new_history = _archive_old_history(new_history)
-        SESSIONS[session_id] = new_history[-20:]
+        combined_history = _achive_and_extract_old_history(new_history)
+        SESSIONS[session_id] = combined_history[-20:]
 
     response = Response(generate(), mimetype="text/event-stream")
     # SSE 禁止缓存与代理缓冲
